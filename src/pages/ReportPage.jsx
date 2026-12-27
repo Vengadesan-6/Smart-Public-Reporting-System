@@ -1,6 +1,7 @@
 
 import { useRef, useState } from "react";
 import Icon from "../components/Icon.jsx";
+import LocationPicker from "../components/LocationPicker.jsx";
 
 const categories = [
   "Road damage",
@@ -31,6 +32,7 @@ export default function ReportPage({ onSubmit, suggestedCategory }) {
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [coordinates, setCoordinates] = useState(null);
   const fileRef = useRef(null);
 
   function updateField(event) {
@@ -41,15 +43,35 @@ export default function ReportPage({ onSubmit, suggestedCategory }) {
     setError("");
   }
 
+  // Receive coordinates and automatically fill the full address.
+  function handleLocationSelect(location) {
+    if (
+      typeof location.latitude !== "number" ||
+      typeof location.longitude !== "number"
+    ) {
+      return;
+    }
+
+    setCoordinates({
+      latitude: location.latitude,
+      longitude: location.longitude,
+    });
+
+    if (location.displayName) {
+      setForm((current) => ({
+        ...current,
+        location: location.displayName,
+      }));
+    }
+
+    setError("");
+  }
+
   function handleImage(event) {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-    ];
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
     if (!allowedTypes.includes(file.type)) {
       setError("Please choose a JPG, PNG, or WEBP image.");
@@ -95,6 +117,11 @@ export default function ReportPage({ onSubmit, suggestedCategory }) {
       return;
     }
 
+    if (!coordinates) {
+      setError("Please select your complaint location on the map.");
+      return;
+    }
+
     setIsSubmitting(true);
     setError("");
 
@@ -103,8 +130,11 @@ export default function ReportPage({ onSubmit, suggestedCategory }) {
         ...form,
         name: form.name.trim(),
         email: form.email.trim(),
+        category: form.category,
         description: form.description.trim(),
         location: form.location.trim(),
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude,
         imageFile,
       });
     } catch (submissionError) {
@@ -120,6 +150,7 @@ export default function ReportPage({ onSubmit, suggestedCategory }) {
     <main className="inner-page content-width">
       <div className="page-intro">
         <button
+          type="button"
           className="back-link"
           onClick={() =>
             window.dispatchEvent(
@@ -214,7 +245,26 @@ export default function ReportPage({ onSubmit, suggestedCategory }) {
                   maxLength={250}
                 />
               </div>
+              <small>
+                Address is automatically filled when available. You can edit it.
+              </small>
             </label>
+
+            <div className="field full-field">
+              <span>Select exact location on map <i>*</i></span>
+
+              <LocationPicker
+                onLocationSelect={handleLocationSelect}
+              />
+
+              {coordinates && (
+                <small className="location-coordinates">
+                  Selected coordinates:{" "}
+                  {coordinates.latitude.toFixed(6)},{" "}
+                  {coordinates.longitude.toFixed(6)}
+                </small>
+              )}
+            </div>
 
             <label className="field full-field">
               <span>Tell us what's happening <i>*</i></span>

@@ -1,4 +1,4 @@
-
+﻿
 import { useCallback, useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import Header from "./components/Header.jsx";
@@ -183,6 +183,11 @@ export default function App() {
     formData.append("description", details.description.trim());
     formData.append("location", details.location.trim());
 
+    if (details.latitude != null && details.longitude != null) {
+      formData.append("latitude", String(details.latitude));
+      formData.append("longitude", String(details.longitude));
+    }
+
     if (details.imageFile) {
       formData.append("image", details.imageFile);
     }
@@ -278,3 +283,4 @@ export default function App() {
     </>
   );
 }
+

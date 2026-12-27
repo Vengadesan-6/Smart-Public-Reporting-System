@@ -273,3 +273,19 @@ a { color: inherit; text-decoration: none; }
   .admin-detail-grid { gap: 13px 10px; }
   .admin-edit-grid { grid-template-columns: 1fr; }
 }
+/* Fix: Admin modal must appear above Leaflet maps */
+.admin-modal-backdrop {
+  position: fixed;
+  z-index: 9999 !important;
+  isolation: isolate;
+}
+
+.admin-detail-modal {
+  position: relative;
+  z-index: 10000;
+}
+
+/* Keep Leaflet map inside its own stacking layer */
+.leaflet-container {
+  z-index: 0;
+}
