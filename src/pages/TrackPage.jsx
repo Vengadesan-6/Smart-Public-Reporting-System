@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import Icon from "../components/Icon.jsx";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+import { API_BASE, SOCKET_URL } from "../services/api.js";
 
 const statusSteps = [
   { title: "Report submitted", description: "Your issue has been received." },
@@ -88,12 +88,9 @@ export default function TrackPage({ initialId = "" }) {
   useEffect(() => {
     if (!complaint?.complaintId) return;
 
-    const socketUrl =
-      import.meta.env.VITE_SOCKET_URL || window.location.origin;
-
-    const socket = io(socketUrl, {
-      transports: ["websocket", "polling"],
-    });
+    const socket = io(SOCKET_URL, {
+  transports: ["websocket", "polling"],
+});
 
     socket.on("connect", () => {
       socket.emit("joinComplaintRoom", complaint.complaintId);
